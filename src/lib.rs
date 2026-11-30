@@ -178,4 +178,130 @@ mod tests {
         assert_eq!(tracker2.bugs.len(), 1);
         std::fs::remove_file(path).ok();
     }
+
+    #[test]
+    fn test_remove_bug() {
+        let mut tracker = BugTracker::new();
+        let bug = Bug {
+            id: "BUG-1".to_string(),
+            title: "Test".to_string(),
+            description: "Test bug".to_string(),
+            severity: BugSeverity::Medium,
+            status: BugStatus::Open,
+            package: "test-pkg".to_string(),
+            created_at: chrono::Utc::now().to_rfc3339(),
+            updated_at: chrono::Utc::now().to_rfc3339(),
+        };
+        tracker.add_bug(bug);
+        let removed = tracker.remove_bug("BUG-1");
+        assert!(removed.is_some());
+        assert_eq!(tracker.bugs.len(), 0);
+    }
+
+    #[test]
+    fn test_get_bug() {
+        let mut tracker = BugTracker::new();
+        let bug = Bug {
+            id: "BUG-1".to_string(),
+            title: "Test".to_string(),
+            description: "Test bug".to_string(),
+            severity: BugSeverity::Medium,
+            status: BugStatus::Open,
+            package: "test-pkg".to_string(),
+            created_at: chrono::Utc::now().to_rfc3339(),
+            updated_at: chrono::Utc::now().to_rfc3339(),
+        };
+        tracker.add_bug(bug);
+        let retrieved = tracker.get_bug("BUG-1");
+        assert!(retrieved.is_some());
+        assert_eq!(retrieved.unwrap().title, "Test");
+    }
+
+    #[test]
+    fn test_get_nonexistent_bug() {
+        let tracker = BugTracker::new();
+        let retrieved = tracker.get_bug("NONEXISTENT");
+        assert!(retrieved.is_none());
+    }
+
+    #[test]
+    fn test_list_by_severity() {
+        let mut tracker = BugTracker::new();
+        let bug1 = Bug {
+            id: "BUG-1".to_string(),
+            title: "Critical Bug".to_string(),
+            description: "Test bug".to_string(),
+            severity: BugSeverity::Critical,
+            status: BugStatus::Open,
+            package: "pkg1".to_string(),
+            created_at: chrono::Utc::now().to_rfc3339(),
+            updated_at: chrono::Utc::now().to_rfc3339(),
+        };
+        let bug2 = Bug {
+            id: "BUG-2".to_string(),
+            title: "Medium Bug".to_string(),
+            description: "Test bug".to_string(),
+            severity: BugSeverity::Medium,
+            status: BugStatus::Open,
+            package: "pkg2".to_string(),
+            created_at: chrono::Utc::now().to_rfc3339(),
+            updated_at: chrono::Utc::now().to_rfc3339(),
+        };
+        tracker.add_bug(bug1);
+        tracker.add_bug(bug2);
+        let critical = tracker.list_by_severity(BugSeverity::Critical);
+        assert_eq!(critical.len(), 1);
+        let medium = tracker.list_by_severity(BugSeverity::Medium);
+        assert_eq!(medium.len(), 1);
+    }
+
+    #[test]
+    fn test_bug_severity_enum() {
+        let severities = vec![
+            BugSeverity::Critical,
+            BugSeverity::High,
+            BugSeverity::Medium,
+            BugSeverity::Low,
+            BugSeverity::Trivial,
+        ];
+        assert_eq!(severities.len(), 5);
+    }
+
+    #[test]
+    fn test_bug_status_enum() {
+        let statuses = vec![
+            BugStatus::Open,
+            BugStatus::Confirmed,
+            BugStatus::InProgress,
+            BugStatus::Resolved,
+            BugStatus::Closed,
+        ];
+        assert_eq!(statuses.len(), 5);
+    }
+
+    #[test]
+    fn test_state_path_default() {
+        let path = BugTracker::state_path();
+        assert!(path.to_string_lossy().contains("sigmaos"));
+        assert!(path.to_string_lossy().contains("arch-bugtracker.json"));
+    }
+
+    #[test]
+    fn test_multiple_bugs() {
+        let mut tracker = BugTracker::new();
+        for i in 0..10 {
+            let bug = Bug {
+                id: format!("BUG-{}", i),
+                title: format!("Bug {}", i),
+                description: "Test bug".to_string(),
+                severity: BugSeverity::Medium,
+                status: BugStatus::Open,
+                package: "test-pkg".to_string(),
+                created_at: chrono::Utc::now().to_rfc3339(),
+                updated_at: chrono::Utc::now().to_rfc3339(),
+            };
+            tracker.add_bug(bug);
+        }
+        assert_eq!(tracker.bugs.len(), 10);
+    }
 }
