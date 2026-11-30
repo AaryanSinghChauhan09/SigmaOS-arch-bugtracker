@@ -1,0 +1,9 @@
+[component]
+name = "arch-bugtracker"
+version = "0.1.0"
+description = "SigmaOS arch-bugtracker component - Arch bug tracking and issue management"
+license = "GPL-3.0-or-later"
+category = "System"
+keywords = ["arch", "bug", "tracker", "issue", "management"]
+homepage = "https://github.com/AaryanSinghChauhan09/SigmaOS-arch-bugtracker"
+repository = "https://github.com/AaryanSinghChauhan09/SigmaOS-arch-bugtracker.git"
