@@ -95,7 +95,19 @@ impl BugTracker {
             std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
         }
         let json = serde_json::to_string_pretty(self).map_err(|e| e.to_string())?;
-        std::fs::write(path, json).map_err(|e| e.to_string())
+        // Atomic write via sibling temp file + rename; owner-only mode —
+        // bug tracker state must not be world-writable state.
+        let mut tmp = path.clone().into_os_string();
+        tmp.push(".tmp");
+        let tmp = PathBuf::from(tmp);
+        std::fs::write(&tmp, json).map_err(|e| e.to_string())?;
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            std::fs::set_permissions(&tmp, std::fs::Permissions::from_mode(0o600))
+                .map_err(|e| e.to_string())?;
+        }
+        std::fs::rename(&tmp, path).map_err(|e| e.to_string())
     }
 
     pub fn load_from(path: &PathBuf) -> Result<Self, String> {
@@ -257,7 +269,7 @@ mod tests {
 
     #[test]
     fn test_bug_severity_enum() {
-        let severities = vec![
+        let severities = [
             BugSeverity::Critical,
             BugSeverity::High,
             BugSeverity::Medium,
@@ -269,7 +281,7 @@ mod tests {
 
     #[test]
     fn test_bug_status_enum() {
-        let statuses = vec![
+        let statuses = [
             BugStatus::Open,
             BugStatus::Confirmed,
             BugStatus::InProgress,
