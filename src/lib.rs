@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! SigmaOS arch-bugtracker - Arch bug tracking and issue management.
+//! SigmaOS bugtracker - SigmaOS bug tracking and issue management.
 #![forbid(unsafe_code)]
 
 use serde::{Deserialize, Serialize};
@@ -87,7 +87,7 @@ impl BugTracker {
                 p.push(".local/state");
                 p
             });
-        base.join("sigmaos/arch-bugtracker.json")
+        base.join("sigmaos/bugtracker.json")
     }
 
     pub fn save_to(&self, path: &PathBuf) -> Result<(), String> {
@@ -184,7 +184,7 @@ mod tests {
             updated_at: chrono::Utc::now().to_rfc3339(),
         };
         tracker.add_bug(bug);
-        let path = PathBuf::from("/tmp/test-arch-bugtracker.json");
+        let path = PathBuf::from("/tmp/test-bugtracker.json");
         tracker.save_to(&path).unwrap();
         let tracker2 = BugTracker::load_from(&path).unwrap();
         assert_eq!(tracker2.bugs.len(), 1);
@@ -295,7 +295,7 @@ mod tests {
     fn test_state_path_default() {
         let path = BugTracker::state_path();
         assert!(path.to_string_lossy().contains("sigmaos"));
-        assert!(path.to_string_lossy().contains("arch-bugtracker.json"));
+        assert!(path.to_string_lossy().contains("bugtracker.json"));
     }
 
     #[test]

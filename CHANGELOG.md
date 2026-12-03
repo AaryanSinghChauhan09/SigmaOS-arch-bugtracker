@@ -3,4 +3,4 @@
 ## [0.1.0] - 2026-12-02
 
 ### Added
-- Initial SigmaOS SigmaOS-arch-bugtracker component
+- Initial SigmaOS SigmaOS-bugtracker component

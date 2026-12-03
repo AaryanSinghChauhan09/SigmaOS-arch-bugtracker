@@ -1,4 +1,4 @@
-# AGENTS.md — SigmaOS-arch-bugtracker
+# AGENTS.md — SigmaOS-bugtracker
 
 Machine-readable rules for AI agents working in this repository.
 
@@ -25,10 +25,10 @@ cargo fmt --check
 ## Current Working & Connection Status
 
 **Status**: Stable and operational
-**Purpose**: Arch bug tracking and issue management for package bug reports
+**Purpose**: SigmaOS bug tracking and issue management for package bug reports
 **Interconnects with**:
 - SigmaOS-pacman (package bug reports)
-- SigmaOS-arch-security (security vulnerability correlation)
+- SigmaOS-sigmaos-security (security vulnerability correlation)
 - SigmaOS-audit-manager (audit event correlation)
 - SigmaOS-reflector (mirror-related issues)
 
@@ -43,6 +43,6 @@ cargo fmt --check
 ## Inspiration from Open Source Components
 
 Architecture inspired by:
-- Arch Linux Bug Tracker (issue management)
+- SigmaOS Bug Tracker (issue management)
 - Debian BTS (Bug Tracking System)
 - Red Hat Bugzilla (enterprise bug tracking)

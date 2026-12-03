@@ -1,16 +1,16 @@
 [package]
-name = "sigmaos_arch_bugtracker"
+name = "sigmaos_bugtracker"
 version = "0.1.0"
 edition = "2021"
 license = "GPL-3.0-or-later"
-description = "SigmaOS arch-bugtracker component - Arch bug tracking and issue management"
+description = "SigmaOS bugtracker component - SigmaOS bug tracking and issue management"
 
 [lib]
-name = "sigmaos_arch_bugtracker"
+name = "sigmaos_bugtracker"
 path = "src/lib.rs"
 
 [[bin]]
-name = "sigmaos-arch-bugtracker"
+name = "sigmaos-bugtracker"
 path = "src/main.rs"
 
 [dependencies]

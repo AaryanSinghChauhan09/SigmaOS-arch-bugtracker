@@ -4,33 +4,33 @@ use std::env;
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<String> = env::args().skip(1).collect();
     if args.is_empty() {
-        eprintln!("usage: sigmaos-arch-bugtracker <command>");
+        eprintln!("usage: sigmaos-bugtracker <command>");
         eprintln!("commands: add remove list list-package list-severity save load");
         return Ok(());
     }
 
-    let mut tracker = sigmaos_arch_bugtracker::BugTracker::new();
+    let mut tracker = sigmaos_bugtracker::BugTracker::new();
 
     match args[0].as_str() {
         "add" => {
             if args.len() < 5 {
-                return Err("usage: sigmaos-arch-bugtracker add <id> <title> <package> <severity> [description]".into());
+                return Err("usage: sigmaos-bugtracker add <id> <title> <package> <severity> [description]".into());
             }
             let severity = match args[4].as_str() {
-                "critical" => sigmaos_arch_bugtracker::BugSeverity::Critical,
-                "high" => sigmaos_arch_bugtracker::BugSeverity::High,
-                "medium" => sigmaos_arch_bugtracker::BugSeverity::Medium,
-                "low" => sigmaos_arch_bugtracker::BugSeverity::Low,
-                "trivial" => sigmaos_arch_bugtracker::BugSeverity::Trivial,
+                "critical" => sigmaos_bugtracker::BugSeverity::Critical,
+                "high" => sigmaos_bugtracker::BugSeverity::High,
+                "medium" => sigmaos_bugtracker::BugSeverity::Medium,
+                "low" => sigmaos_bugtracker::BugSeverity::Low,
+                "trivial" => sigmaos_bugtracker::BugSeverity::Trivial,
                 _ => return Err("invalid severity".into()),
             };
             let description = if args.len() > 5 { &args[5] } else { "" };
-            let bug = sigmaos_arch_bugtracker::Bug {
+            let bug = sigmaos_bugtracker::Bug {
                 id: args[1].clone(),
                 title: args[2].clone(),
                 description: description.to_string(),
                 severity,
-                status: sigmaos_arch_bugtracker::BugStatus::Open,
+                status: sigmaos_bugtracker::BugStatus::Open,
                 package: args[3].clone(),
                 created_at: chrono::Utc::now().to_rfc3339(),
                 updated_at: chrono::Utc::now().to_rfc3339(),
@@ -40,7 +40,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         "remove" => {
             if args.len() != 2 {
-                return Err("usage: sigmaos-arch-bugtracker remove <id>".into());
+                return Err("usage: sigmaos-bugtracker remove <id>".into());
             }
             tracker.remove_bug(&args[1]);
             println!("bug '{}' removed", args[1]);
@@ -58,7 +58,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         "list-package" => {
             if args.len() != 2 {
-                return Err("usage: sigmaos-arch-bugtracker list-package <package>".into());
+                return Err("usage: sigmaos-bugtracker list-package <package>".into());
             }
             for bug in tracker.list_by_package(&args[1]) {
                 println!("{}: {}", bug.id, bug.title);
@@ -66,14 +66,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         "list-severity" => {
             if args.len() != 2 {
-                return Err("usage: sigmaos-arch-bugtracker list-severity <severity>".into());
+                return Err("usage: sigmaos-bugtracker list-severity <severity>".into());
             }
             let severity = match args[1].as_str() {
-                "critical" => sigmaos_arch_bugtracker::BugSeverity::Critical,
-                "high" => sigmaos_arch_bugtracker::BugSeverity::High,
-                "medium" => sigmaos_arch_bugtracker::BugSeverity::Medium,
-                "low" => sigmaos_arch_bugtracker::BugSeverity::Low,
-                "trivial" => sigmaos_arch_bugtracker::BugSeverity::Trivial,
+                "critical" => sigmaos_bugtracker::BugSeverity::Critical,
+                "high" => sigmaos_bugtracker::BugSeverity::High,
+                "medium" => sigmaos_bugtracker::BugSeverity::Medium,
+                "low" => sigmaos_bugtracker::BugSeverity::Low,
+                "trivial" => sigmaos_bugtracker::BugSeverity::Trivial,
                 _ => return Err("invalid severity".into()),
             };
             for bug in tracker.list_by_severity(severity) {
@@ -81,13 +81,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
         }
         "save" => {
-            let path = sigmaos_arch_bugtracker::BugTracker::state_path();
+            let path = sigmaos_bugtracker::BugTracker::state_path();
             tracker.save_to(&path)?;
             println!("tracker saved to {}", path.display());
         }
         "load" => {
-            let path = sigmaos_arch_bugtracker::BugTracker::state_path();
-            tracker = sigmaos_arch_bugtracker::BugTracker::load_from(&path)?;
+            let path = sigmaos_bugtracker::BugTracker::state_path();
+            tracker = sigmaos_bugtracker::BugTracker::load_from(&path)?;
             println!(
                 "tracker loaded from {} ({} bugs)",
                 path.display(),
